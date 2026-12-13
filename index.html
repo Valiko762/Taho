@@ -387,12 +387,49 @@ input:disabled{opacity:.4}
 @media(min-width:1000px){.tgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}.tgrid .slist{position:sticky;top:80px;max-height:calc(100svh - 110px);overflow:auto;border:1px solid var(--rule);border-radius:12px;padding:4px 8px}.tgrid .tacho{margin-top:16px}}
 @media print{.ovl .ovlh{position:static;border:0}}
 @media(max-width:700px){.ovl .ovlh h2{flex:1 1 55%}.ovl .ovlh .ovlx{order:2}.ovl .ovlh .tpick{order:3}.ovl .ovlh .tallb{order:4;margin-left:auto}}
+
+/* ---- v8: light timeline, toolbar palette, split panel ---- */
+.ruler{display:none}
+#palslot{display:none}
+.hz #palslot{display:flex;flex:1 1 auto;min-width:0;margin:0 8px}
+.hz .bar .btns{align-items:center;gap:8px}
+.hz .pal{display:flex!important;flex-wrap:nowrap;gap:6px;overflow:hidden;width:100%;position:static;padding:0;border:0;box-shadow:none;background:none}
+.hz .pal h2,.hz .pal .palx{display:none!important}
+.hz .tool{min-height:40px;padding:5px 10px;gap:7px;white-space:nowrap;flex:0 0 auto}
+.hz .pal.cmp .tool{padding:4px 7px;gap:5px;font-size:13px}.hz .pal.cmp .tool .ic{width:24px;height:24px}
+.hz .pal.ico .tool span{display:none}
+.hz .grid{grid-template-areas:"side" "rail"}
+.hz .side{display:grid!important;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;border:0;padding:0;max-height:none;overflow:visible;background:none}
+.hz .side>.sumclose,.hz .side>div[style]{display:none}
+.hz .sideL,.hz .sideR{border:1px solid var(--rule);border-radius:12px;padding:6px 12px 10px 14px;height:min(26vh,240px);overflow-y:scroll}
+.hz .sideL::-webkit-scrollbar,.hz .sideR::-webkit-scrollbar{width:12px}.hz .sideL::-webkit-scrollbar-track,.hz .sideR::-webkit-scrollbar-track{background:var(--panel);border-radius:0 12px 12px 0}.hz .sideL::-webkit-scrollbar-thumb,.hz .sideR::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mute) 60%,transparent);border-radius:8px;border:3px solid var(--panel)}
+.hz .sideR h2{margin-top:6px}
+.hz .rail{grid-template-areas:"c1 c0" "lt lt" "col col" "rul rul" "lb lb"}
+.hz #col{height:22px;border-radius:11px;overflow:visible;outline:0;background:repeating-linear-gradient(135deg,var(--unk) 0 4px,transparent 4px 8px)}
+.hz .seg{border-left:2px solid var(--bg);font-size:11px;font-weight:600;opacity:.92}
+.hz .seg:first-of-type{border-left:0}
+.hz .seg .si{display:block}.hz .seg .si svg{display:none}
+.hz .seg.brk{opacity:1}.hz .seg.brk .bi svg,.hz .seg.brk .bi i{display:none}.hz .seg.brk .bi{font-size:11px}
+.hz .zz.zv{top:-5px;height:calc(100% + 10px);width:10px}.hz .zz path{stroke-width:2.5}
+.hz .tick{display:none}
+.hz .pin{top:-5px;bottom:-5px;border-left-width:2px}
+.hz .bang{top:-20px;width:18px;height:18px;font-size:12px;line-height:14px}
+.hz .ruler{display:block;grid-area:rul;position:relative;height:26px}
+.hz .rt{position:absolute;top:3px;height:4px;border-left:1px solid color-mix(in srgb,var(--mute) 55%,transparent)}
+.hz .rt6{height:8px;border-left-color:var(--mute)}.hz .rt0{height:12px;border-left:1.5px solid var(--ink)}
+.hz .rl{position:absolute;top:12px;transform:translateX(-50%);font:500 11px/1 Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.hz .lane.l .mk .ic,.hz .lane.r .mk .ic{height:28px!important;min-width:0;border-radius:14px;clip-path:none!important;padding:0 10px!important;font:700 13px/1 "Inter Tight",Inter,sans-serif;gap:4px}
+.hz .lane .mk .ic svg{width:16px;height:16px}
+.hz .mk{gap:2px}
+.hz .mk .t{border:0;background:none;padding:0;font:600 12px/1.2 Inter,sans-serif;color:var(--ink)}
+.hz .mk .t small{display:inline;margin:0 4px 0 0;font-size:11px;opacity:.6}
+.hz .mk.sel .ic{outline:2px solid var(--ink);outline-offset:2px}.hz .mk.sel .t{outline:0}
 </style>
 
 <div class="band">
   <div class="bar">
   
-  <div class="btns"><button id="timebtn" class="ib" type="button" title="Время" aria-label="Время"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></button><button id="palbtn" class="ib" type="button" title="Значки" aria-label="Значки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2" fill="var(--work)" stroke="none"/><rect x="13" y="3" width="8" height="8" rx="2" fill="var(--rest)" stroke="none"/><rect x="3" y="13" width="8" height="8" rx="2" fill="var(--avail)" stroke="none"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></button><button id="sumbtn" class="ib" type="button" title="Проверка" aria-label="Проверка"></button><button id="home" type="button" title="Начало" aria-label="Начало" style="min-width:44px;display:inline-grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button><button id="undo" type="button" title="Отменить (Ctrl+Z)" aria-label="Отменить" style="min-width:44px;display:inline-grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="savebtn" type="button" title="Сохранения" aria-label="Сохранения" style="min-width:44px;display:inline-grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button><button id="r45" type="button" title="Отдых не короче 45 ч" style="margin-left:auto">45</button></div>
+  <div class="btns"><button id="timebtn" class="ib" type="button" title="Время" aria-label="Время"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></button><button id="palbtn" class="ib" type="button" title="Значки" aria-label="Значки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="8" height="8" rx="2" fill="var(--work)" stroke="none"/><rect x="13" y="3" width="8" height="8" rx="2" fill="var(--rest)" stroke="none"/><rect x="3" y="13" width="8" height="8" rx="2" fill="var(--avail)" stroke="none"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></button><button id="sumbtn" class="ib" type="button" title="Проверка" aria-label="Проверка"></button><button id="home" type="button" title="Начало" aria-label="Начало" style="min-width:44px;display:inline-grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></button><button id="undo" type="button" title="Отменить (Ctrl+Z)" aria-label="Отменить" style="min-width:44px;display:inline-grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="savebtn" type="button" title="Сохранения" aria-label="Сохранения" style="min-width:44px;display:inline-grid;place-items:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg></button><span id="palslot"></span><button id="r45" type="button" title="Отдых не короче 45 ч" style="margin-left:auto">45</button></div>
   <div class="ends drop" id="timepanel" hidden><div class="trow"><label for="t0" class="tl">Изъятие карты</label><input id="t0" type="datetime-local" step="60"><button id="unk" type="button">Не помню</button></div>
     <div class="trow"><label for="t1" class="tl">Установка карты</label><input id="t1" type="datetime-local" step="60"><button id="now" type="button">Сейчас</button></div>
     <div class="tbtm"><button id="clear" type="button">Очистить</button><button id="timeok" type="button">Готово</button></div>
@@ -405,6 +442,7 @@ input:disabled{opacity:.4}
         <div class="endcap" id="cap0"></div>
         <div class="lane l" id="laneL"></div>
         <div class="col" id="col"></div>
+        <div class="ruler" id="ruler"></div>
         <div class="lane r" id="laneR"></div>
         <div class="endcap" id="cap1"></div>
         <div class="park" id="park"></div>
@@ -436,7 +474,7 @@ const T={
  rest:{n:'Отдых',k:'act',col:'var(--rest)'},
  open:{n:'Открытие страны',k:'ev',col:'var(--open)',cty:1},
  close:{n:'Закрытие страны',k:'ev',col:'var(--close)',cty:1},
- border:{n:'Граница (въезд в)',k:'ev',col:'var(--border)',cty:1},
+ border:{n:'Граница',k:'ev',col:'var(--border)',cty:1},
  wd:{n:'Изъятие карты (справочно)',k:'ev',col:'#8a929b',cty:1,info:1},
  wi:{n:'Установка карты (справочно)',k:'ev',col:'#8a929b',cty:1,info:1}
 };
@@ -488,11 +526,11 @@ const save=()=>{try{localStorage.setItem('taho-tl2',JSON.stringify(S))}catch(e){
 let sel=null,drag=null,ZM=1,ZMAX=8,pinch=null,zRaf=0;
 
 $('pal').innerHTML='<button type="button" class="palx" aria-label="Закрыть">Закрыть ✕</button><h2>Активности</h2>'+['work','avail','rest'].map(tool).join('')+'<h2>События</h2>'+['open','close','border'].map(tool).join('');
-function tool(k){return `<div class="tool" data-type="${k}"><div class="ic" style="background:${T[k].col}">${SVG[k]}</div><span>${T[k].n}</span></div>`}
+function tool(k){return `<div class="tool" data-type="${k}" title="${T[k].n}"><div class="ic" style="background:${T[k].col}">${SVG[k]}</div><span>${T[k].n}</span></div>`}
 
 const col=$('col'),rail=$('rail');
 const H=()=>col.clientHeight;
-const KEEP=1.5*3600000,BRK=84;
+const KEEP=1.5*3600000;let BRK=84;
 const hzMQ=matchMedia('(min-width:1000px) and (pointer:fine)');let HZ=hzMQ.matches,LEN=0;
 const aOf=t=>HZ?LEN-yOf(t):yOf(t);const PA=()=>HZ?'left':'top',SA=()=>HZ?'width':'height';
 const along=e=>HZ?e.clientX:e.clientY,across=e=>HZ?e.clientY:e.clientX;
@@ -504,13 +542,16 @@ function buildMap(){
  const base=Math.max(2,(fitH()-hid.length*BRK)/visH);ZMAX=Math.max(1,480/base);ZM=Math.max(1,Math.min(ZM,ZMAX));
  MAP={hid,PX:base*ZM};
 }
+function placePal(){const pal=$('pal'),slot=$('palslot'),grid=document.querySelector('.grid');
+ if(HZ&&pal.parentNode!==slot)slot.appendChild(pal);else if(!HZ&&pal.parentNode!==grid)grid.insertBefore(pal,grid.firstChild);
+ if(HZ){pal.classList.remove('cmp','ico');if(pal.scrollWidth>pal.clientWidth+1){pal.classList.add('cmp');if(pal.scrollWidth>pal.clientWidth+1)pal.classList.add('ico')}}}
 function fitH(){if(HZ)return Math.max(300,$('railbox').clientWidth-120);const top=$('railbox').getBoundingClientRect().top+scrollY+col.offsetTop;return Math.max(300,innerHeight-top-130)}
 function yOf(t){
  let y=(S.t1-t)/3600000*MAP.PX;
  for(const h of MAP.hid){const ov=Math.max(0,Math.min(h.b,S.t1)-Math.max(h.a,t));if(ov>0){y-=ov/3600000*MAP.PX;y+=BRK*ov/(h.b-h.a)}}
  return y;
 }
-function layoutH(){HZ=hzMQ.matches;document.body.classList.toggle('hz',HZ);buildMap();LEN=yOf(S.t0);const rb=$('railbox'),z=ZM>1.001;
+function layoutH(){HZ=hzMQ.matches;document.body.classList.toggle('hz',HZ);BRK=HZ?34:84;placePal();buildMap();LEN=yOf(S.t0);const rb=$('railbox'),z=ZM>1.001;
  if(HZ){col.style.height='';col.style.width=Math.max(200,LEN)+'px';rb.classList.remove('zoomed');rb.style.maxHeight=Math.max(300,innerHeight-rb.getBoundingClientRect().top-8)+'px';if(!z)rb.scrollLeft=0}
  else{col.style.width='';col.style.height=Math.max(300,LEN)+'px';rb.classList.toggle('zoomed',z);rb.style.maxHeight=z?Math.max(300,innerHeight-rb.getBoundingClientRect().top-8)+'px':'';if(!z)rb.scrollTop=0}
  $('zreset').hidden=!z}
@@ -566,12 +607,17 @@ function render(){
  }
  for(const s of pieces()){const y=HZ?aOf(s.from):yOf(s.to),hh=yOf(s.from)-yOf(s.to);const shortRest=!S.no45&&s.a.type==='rest'&&s.full.to-s.full.from<45*3600000;const cut=MAP.hid.some(h=>h.s.a===s.a);html+=`<div class="seg${sel===s.a.id?' sel':''}${shortRest?' bad45':''}" data-id="${s.a.id}" data-from="${s.from}" data-to="${s.to}" title="${T[s.a.type].n}: нажми, чтобы поменять или удалить" style="${PA()}:${y}px;${SA()}:${hh}px;background:${T[s.a.type].col}">${cut?'':hh>46?`<div class="si">${SVG[s.a.type]}<span>${dur(s.to-s.from)}${shortRest?' !':''}</span></div>`:hh>18?dur(s.to-s.from)+(shortRest?' !':''):''}${shortRest&&!cut&&s.to===s.full.to?plate(s.full):''}</div>`}
  const zz=Array.from({length:9},(_,i)=>`${i?'L':'M'}${i*8} ${i%2?10:0}`).join(' '),zv=Array.from({length:9},(_,i)=>`${i?'L':'M'}${i%2?10:0} ${i*8}`).join(' ');
- const zzA=HZ?`<svg class="zz zv" style="left:-5px" viewBox="0 0 10 64" preserveAspectRatio="none"><path d="${zv}"/></svg>`:`<svg class="zz" style="top:-5px" viewBox="0 0 64 10" preserveAspectRatio="none"><path d="${zz}"/></svg>`,zzB=HZ?`<svg class="zz zv" style="right:-5px" viewBox="0 0 10 64" preserveAspectRatio="none"><path d="${zv}"/></svg>`:`<svg class="zz" style="bottom:-5px" viewBox="0 0 64 10" preserveAspectRatio="none"><path d="${zz}"/></svg>`;
+ const zzA=HZ?`<svg class="zz zv" style="left:-5px" viewBox="0 0 10 64" preserveAspectRatio="none"><path d="M0 64 L10 0"/></svg>`:`<svg class="zz" style="top:-5px" viewBox="0 0 64 10" preserveAspectRatio="none"><path d="${zz}"/></svg>`,zzB=HZ?`<svg class="zz zv" style="right:-5px" viewBox="0 0 10 64" preserveAspectRatio="none"><path d="M0 64 L10 0"/></svg>`:`<svg class="zz" style="bottom:-5px" viewBox="0 0 64 10" preserveAspectRatio="none"><path d="${zz}"/></svg>`;
  for(const h of MAP.hid){const s=segments().find(x=>x.a.id===h.s.a.id)||h.s,bad45=!S.no45&&s.to-s.from<45*3600000;
   html+=`<div class="seg brk${sel===s.a.id?' sel':''}${bad45?' bad45':''}" data-id="${s.a.id}" title="Отдых ${dur(s.to-s.from)}, середина сжата" style="${PA()}:${HZ?aOf(h.a):yOf(h.b)}px;${SA()}:${BRK}px">${bad45?plate(s):''}${zzA}<div class="bi">${SVG.rest}<b>${dur(s.to-s.from)}${bad45?' !':''}</b><i>•••</i></div>${zzB}</div>`}
  const so=sorted();
  so.filter(x=>T[x.type].k==='ev').forEach(x=>{html+=`<div class="pin" style="${PA()}:${aOf(x.t)}px;border-color:${T[x.type].col}">${inRest(x)?'<span class="bang" title="Попадает внутрь отдыха">!</span>':''}</div>`});
  col.innerHTML=html;
+ if(HZ){let rh='';const pxh=MAP.PX,stepL=pxh>=14?6:pxh>=7?12:24;
+  for(let t=Math.ceil(S.t0/3600000)*3600000;t<=S.t1;t+=3600000){if(MAP.hid.some(h=>t>h.a&&t<h.b))continue;const d=new Date(t),hh=d.getHours(),x=aOf(t),big=hh%6===0,lab=hh%stepL===0;
+   if(!big&&pxh<4)continue;
+   rh+=`<i class="rt${hh===0?' rt0':big?' rt6':''}" style="left:${x}px"></i>`+(lab?`<b class="rl" style="left:${x}px">${hh===0?DAYS[d.getDay()]+' '+pad(d.getDate())+'.'+pad(d.getMonth()+1):pad(hh)+':00'}</b>`:'')}
+  $('ruler').innerHTML=rh}else $('ruler').innerHTML='';
  if(HZ){hzLane($('laneL'),so.filter(x=>T[x.type].k==='act'),true);hzLane($('laneR'),so.filter(x=>T[x.type].k==='ev'),false)}
  else{$('laneL').style.height=$('laneR').style.height='';const LL=lane(so.filter(x=>T[x.type].k==='act').reverse()),RR=lane(so.filter(x=>T[x.type].k==='ev').reverse());
  $('laneL').innerHTML=LL.map(mk).join('')+leaders(LL,'l');
@@ -615,9 +661,9 @@ function leaders(arr,side){
  return `<svg class="ld">${arr.map(({x,y,ly})=>{const a=side==='l'?w-15:15,b=side==='l'?w:0;return `<line x1="${a}" y1="${ly}" x2="${b}" y2="${y}" stroke="${T[x.type].col}" stroke-width="3"/>`}).join('')}</svg>`;
 }
 function hzLane(el,items,top){
- const W=96,RH=98,rows=[],pl=items.map(x=>{const a=aOf(x.t);let r=rows.findIndex(e=>a-W/2>=e+6);if(r<0){r=rows.length;rows.push(-1e9)}rows[r]=a+W/2;return {x,a,r}});
+ const W=84,RH=54,rows=[],pl=items.map(x=>{const a=aOf(x.t);let r=rows.findIndex(e=>a-W/2>=e+6);if(r<0){r=rows.length;rows.push(-1e9)}rows[r]=a+W/2;return {x,a,r}});
  const n=Math.max(1,rows.length),H=n*RH+8;el.style.height=H+'px';
- const line=pl.map(({x,a,r})=>{return `<line x1="${a}" y1="${top?H-(r+1)*RH+RH/2:r*RH+RH/2}" x2="${a}" y2="${top?H:0}" stroke="${T[x.type].col}" stroke-width="3"/>`}).join('');
+ const line=pl.map(({x,a,r})=>{const c=T[x.type].col;return `<line x1="${a}" y1="${top?H-(r+1)*RH+RH/2:r*RH+RH/2}" x2="${a}" y2="${top?H:-26}" stroke="${c}" stroke-width="1.5"/><circle cx="${a}" cy="${top?H-3:-23}" r="3" fill="${c}"/>`}).join('');
  el.innerHTML=`<svg class="ld">${line}</svg>`+pl.map(({x,a,r})=>mk({x,y:a,ly:a,hz:1,top,off:top?H-(r+1)*RH:r*RH})).join('');
 }
 function mk({x,y,ly,hz,top,off}){
@@ -642,12 +688,10 @@ function side(){
  const rests=segs.filter(s=>s.a.type==='rest');
  if(!rests.length&&!S.no45)warns.push('Нет отдыха 45 ч');
  rests.filter(s=>!S.no45&&s.to-s.from<REST).forEach(s=>warns.push('Отдых с '+dhm(s.from)+' всего '+dur(s.to-s.from)+', до 45 ч не хватает '+dur(REST-(s.to-s.from))));
- const chH=checks(),iss=(issuesNow=warns.map(w=>['r',w]).concat(chkVis)),nW=warns.length+chkN,nr=warns.length+chkR,ny=chkN-chkR,wr=$('wrow');if(wr)wr.innerHTML=(nr?`<button type="button" class="wsig" title="Красные замечания">${sign('r',26)}<b>${nr}</b></button>`:'')+(ny?`<button type="button" class="wsig" title="Жёлтые замечания">${sign('y',26)}<b>${ny}</b></button>`:'');$('sumbtn').innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="m8.5 13 2.5 2.5 4.5-5"/></svg>'+(nW?`<span class="cnt">${nW}</span>`:'');$('sumbtn').title=nW?`Проверка · ${nW} замечания`:'Проверка';
- $('side').innerHTML=`<button type="button" class="sumclose" onclick="this.parentNode.classList.remove('open')" style="float:right">Закрыть</button><div style="clear:both"></div>${chH}${S.pro?'<button type="button" id="propdf" class="big lite" style="margin:8px 0 2px">PDF: описание пути и отдыха</button>':''}<h2>Что вводим, по порядку</h2><ul class="list">${so.filter(x=>!T[x.type].info).map(x=>{const s=segs.find(s=>s.a===x);return `<li data-id="${x.id}" class="${sel===x.id?'sel':''}"><b>${esc(dhm(x.t))}</b><span>${esc(T[x.type].n)}${x.cty?' '+esc(cname(x)):''}${s?' · '+dur(s.to-s.from):''}</span></li>`}).join('')||'<li><span></span><span>Пока пусто</span></li>'}</ul>
- <h2>Итого за ${dur(S.t1-(S.unk?Math.min(S.t1,...S.m.map(m=>m.t)):S.t0))}</h2><div class="tot">${['work','avail','rest'].map(k=>`<div class="ic" style="background:${T[k].col}">${SVG[k]}</div><span>${T[k].n}</span><b>${dur(tot[k])}</b>`).join('')}</div>
- ${warns.length?warns.map(w=>`<div class="warn">${esc(w)}</div>`).join(''):'<div class="ok">Период заполнен полностью</div>'}
+ const chH=checks(warns.map(w=>['r',w])),iss=(issuesNow=chkVis),nW=chkN,nr=chkR,ny=chkN-chkR,wr=$('wrow');if(wr)wr.innerHTML=(nr?`<button type="button" class="wsig" title="Красные замечания">${sign('r',26)}<b>${nr}</b></button>`:'')+(ny?`<button type="button" class="wsig" title="Жёлтые замечания">${sign('y',26)}<b>${ny}</b></button>`:'');$('sumbtn').innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="m8.5 13 2.5 2.5 4.5-5"/></svg>'+(nW?`<span class="cnt">${nW}</span>`:'');$('sumbtn').title=nW?`Проверка · ${nW} замечания`:'Проверка';
+ $('side').innerHTML=`<button type="button" class="sumclose" onclick="this.parentNode.classList.remove('open')" style="float:right">Закрыть</button><div style="clear:both"></div><div class="sideL">${chH}</div><div class="sideR">${S.pro?'<button type="button" id="propdf" class="big lite" style="margin:8px 0 2px">PDF: описание пути и отдыха</button>':''}<h2>Что вводим, по порядку</h2><ul class="list">${so.filter(x=>!T[x.type].info).map(x=>{const s=segs.find(s=>s.a===x);return `<li data-id="${x.id}" class="${sel===x.id?'sel':''}"><b>${esc(dhm(x.t))}</b><span>${esc(T[x.type].n)}${x.cty?' '+esc(cname(x)):''}${s?' · '+dur(s.to-s.from):''}</span></li>`}).join('')||'<li><span></span><span>Пока пусто</span></li>'}</ul>
  ${(S.park||[]).length?`<div class="note">В стороне: ${S.park.length} (не участвуют)</div>`:''}
- <div class="note">Отдых меньше 45 ч подсвечивается красным. Время с шагом 5 минут. Точное время можно поправить внизу после клика на значок.</div>`;
+ <div class="note">Отдых меньше 45 ч подсвечивается красным. Время с шагом 5 минут. Точное время можно поправить внизу после клика на значок.</div></div>`;
 }
 function insp(){
  const el=$('insp');const x=S.m.find(m=>m.id===sel);
@@ -910,7 +954,7 @@ function proBuild(R){
  add('wd',i.t0,A,'0');add(i.h1,i.t0);add('close',C.rs,Rr);add('rest',C.rs);add('open',C.re,Rr);add(i.h2,C.re);
  [...C.b1,...C.b2].forEach(b=>add('border',b.t,{country:b.to,reg:b.reg}));
  add('wi',i.t1,B,'1');
- push();S=s;sel=null;render();toast(C.short?'Отдых меньше 45 ч: кнопка «45» выключена':'Таймлайн построен по легенде');
+ push();S=s;sel=null;render();if(C.short)toast('Отдых меньше 45 ч: кнопка «45» выключена');
 }
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1173,8 +1217,8 @@ const TBR={vdo2:'<span class="tbr tb-vdo">VDO</span>',sr:'<span class="tbr tb-sr
 function tpick(cur){return `<span class="tpick" role="group" aria-label="Тахограф">${Object.keys(TN).map(k=>`<button type="button" class="tpk${k===cur?' on':''}" data-tk="${k}" title="${esc(TN[k])}" aria-pressed="${k===cur}">${TBR[k]}</button>`).join('')}</span>`}
 function tnote(){const k=S.tacho||'vdo2';return k==='vdo2'?'<div class="note">По руководству к VDO второго поколения (DTCO 4.1). Надписи на экране могут немного отличаться.</div>':`<div class="note">Твой тахограф: ${esc(TN[k])}. Шаги по руководству Stoneridge SE5000 Smart. Надписи на экране по-английски, как в руководстве; если у тебя другой язык, текст будет другим.</div>`}
 function sign(k,s){const c=k==='r'?'#d23c3c':'#e0a800';return `<svg viewBox="0 0 32 30" width="${s}" height="${s}" aria-hidden="true"><path d="M16 2.5 30 27.5H2z" fill="#fff" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><path d="M16 10.5v8.5" stroke="#121417" stroke-width="3.4" stroke-linecap="round"/><circle cx="16" cy="23.3" r="1.9" fill="#121417"/></svg>`}
-function checks(){
- const so=sorted(),cl=so.filter(x=>x.type==='close'),op=so.filter(x=>x.type==='open'),out=[];
+function checks(pre){
+ const so=sorted(),cl=so.filter(x=>x.type==='close'),op=so.filter(x=>x.type==='open'),out=(pre||[]).slice();
  if(!cl.length)out.push(['r','Нет закрытия страны (при изъятии карты)']);
  if(!op.length)out.push(['r','Нет открытия страны (при установке карты)']);
  if(cl.length&&op.length){const lo=op[op.length-1];cl.filter(c=>c.t>lo.t).forEach(c=>out.push(['r',`Закрытие страны ${c.cty||'?'} (${dhm(c.t)}) позже открытия ${lo.cty||'?'} (${dhm(lo.t)})`]))}
