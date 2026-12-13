@@ -1140,7 +1140,7 @@ function routeSvg(R){
  const lab=(p,t,c,dy)=>`<text x="${px(p)}" y="${py(p)+dy}" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="${c}" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;
  const pt=(p,c,r,t,dy)=>proOk(p)?`<circle cx="${px(p)}" cy="${py(p)}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2.5"/>${lab(p,t,c,dy)}`:'';
  const same=A===B||(proOk(A)&&proOk(B)&&Math.abs(A.lat-B.lat)<1e-4&&Math.abs(A.lon-B.lon)<1e-4);
- return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#f2f4f7;border-radius:8px"><polyline points="${line(L1)}" fill="none" stroke="#2f6fd6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line(L2)}" fill="none" stroke="#e0702a" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"/>${[...l1.via,...l2.via].filter(proOk).map(p=>`<circle cx="${px(p)}" cy="${py(p)}" r="3" fill="#5d646d"/><text x="${px(p)+6}" y="${py(p)+4}" font-family="Inter,sans-serif" font-size="10" fill="#5d646d" stroke="#f2f4f7" stroke-width="3" paint-order="stroke">${esc(String(p.name||''))}</text>`).join('')}${bd.map(p=>`<rect x="${px(p)-7}" y="${py(p)-7}" width="14" height="14" fill="#f5c518" stroke="#121417" stroke-width="1.5" transform="rotate(45 ${px(p)} ${py(p)})"/>${lab(p,(p.from||'?')+' → '+p.to,'#121417',-13)}`).join('')}${pt(A,'#121417',7,same?'Машина':'Машина 1',-13)}${pt(Rr,'#2f6fd6',8,'Отдых',-14)}${same?'':pt(B,'#17905a',7,'Машина 2',20)}<g font-family="Inter,sans-serif" font-size="11" fill="#5d646d"><line x1="14" y1="${H-16}" x2="40" y2="${H-16}" stroke="#2f6fd6" stroke-width="4"/><text x="46" y="${H-12}">туда</text><line x1="90" y1="${H-16}" x2="116" y2="${H-16}" stroke="#e0702a" stroke-width="3" stroke-dasharray="9 6"/><text x="122" y="${H-12}">обратно · схема, не карта</text></g></svg>`;
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#f2f4f7;border-radius:8px"><polyline points="${line(L1)}" fill="none" stroke="#2f6fd6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line(L2)}" fill="none" stroke="#e0702a" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"/>${[...l1.via,...l2.via].filter(proOk).map(p=>`<circle cx="${px(p)}" cy="${py(p)}" r="3" fill="#5d646d"/><text x="${px(p)+6}" y="${py(p)+4}" font-family="Inter,sans-serif" font-size="10" fill="#5d646d" stroke="#f2f4f7" stroke-width="3" paint-order="stroke">${esc(String(p.name||''))}</text>`).join('')}${bd.map((p,k)=>`<rect x="${px(p)-7}" y="${py(p)-7}" width="14" height="14" fill="#f5c518" stroke="#121417" stroke-width="1.5" transform="rotate(45 ${px(p)} ${py(p)})"/>${lab(p,(p.from||'?')+' → '+p.to,'#121417',k%2?24:-13)}`).join('')}${pt(A,'#121417',7,same?'Машина':'Машина 1',-13)}${pt(Rr,'#2f6fd6',8,'Отдых',-14)}${same?'':pt(B,'#17905a',7,'Машина 2',20)}<g font-family="Inter,sans-serif" font-size="11" fill="#5d646d"><line x1="14" y1="${H-16}" x2="40" y2="${H-16}" stroke="#2f6fd6" stroke-width="4"/><text x="46" y="${H-12}">туда</text><line x1="90" y1="${H-16}" x2="116" y2="${H-16}" stroke="#e0702a" stroke-width="3" stroke-dasharray="9 6"/><text x="122" y="${H-12}">обратно · схема, не карта</text></g></svg>`;
 }
 const PN={avail:'Готовность (ехал как пассажир)',work:'Другая работа (ехал как водитель)',rest:'Отдых'};
 function repHtml(R){
@@ -1163,7 +1163,7 @@ function repHtml(R){
   const tm=W?`В пути ${dur(W.t-W.f)} (${dhm(W.f)} – ${dhm(W.t)}).`:`В пути около ${dur(l.min*60000)}.`;
   const hw=W?W.acts.map(k=>PN[k]).join(', '):how(n?i.h2:i.h1);
   const bt=W?(W.bs.length?'Границы: '+W.bs.map(x=>esc(dhm(x.t)+' — въезд: '+(x.cty?cname(x):'?'))).join('; ')+'.':'Без пересечения границ.'):(l.borders.length?'Границы: '+l.borders.map(bd=>esc((bd.from||'?')+' → '+bd.to)).join('; ')+'.':'Без пересечения границ.');
-  return `<h3>${n?'Обратно':'Туда'}: ${esc(String(a.name||'?'))} → ${esc(String(b.name||'?'))}</h3><p>Около ${Math.round(l.km)} км. ${tm}${hw?' '+esc(hw)+'.':''}${l.roads?' Дороги: '+esc(l.roads)+'.':''}</p><p>${bt}</p>${gd(a,b)}`};
+  return `<h3>${n?'Обратно':'Туда'}: ${esc(String(a.name||'?'))} → ${esc(String(b.name||'?'))}</h3>${l.mapNote?`<p style="color:#b88a00">${esc(l.mapNote)}</p>`:''}<p>Около ${Math.round(l.km)} км. ${tm}${hw?' '+esc(hw)+'.':''}${l.roads?' Дороги: '+esc(l.roads)+'.':''}</p><p>${bt}</p>${gd(a,b)}`};
  const tot={work:0,avail:0,rest:0};segs.forEach(s=>tot[s.a.type]+=s.to-s.from);
  return `<section><h1>Описание пути и места отдыха</h1><p class="rmeta">Период без карты водителя: ${esc(dhm(S.t0))}.${new Date(S.t0).getFullYear()} – ${esc(dhm(S.t1))}.${new Date(S.t1).getFullYear()} · Тахограф: ${esc(TN[S.tacho||'vdo2'])}</p></section>
  <section><h2>Места</h2><table>${place('Стоянка машины (изъятие карты)',A)}${place('Место отдыха',Rr)}${i.b?place('Другая машина (установка карты)',B):''}</table></section>
@@ -1193,6 +1193,55 @@ async function saveFile({filename,data}){
  if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:filename});return}
  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
 }
+
+async function routeVia(a,b,vias,excl){
+ const L=[{lat:a.lat,lon:a.lon},...vias.map(v=>({lat:v[0],lon:v[1],type:'through'})),{lat:b.lat,lon:b.lon}];
+ try{
+  const q={locations:L,costing:'auto',directions_options:{units:'km',language:'ru-RU'}};if(excl&&excl.length)q.exclude_polygons=excl;
+  const r=await vpost('route',q),lg=r&&r.trip&&r.trip.legs;if(!lg||!lg.length)throw{code:'route'};
+  let pts=[],km=0,min=0;const roads={};
+  for(const l of lg){pts=pts.concat(dec6(l.shape));km+=+l.summary.length||0;min+=(+l.summary.time||0)/60;(l.maneuvers||[]).forEach(m=>(m.street_names||[]).forEach(n=>{roads[n]=(roads[n]||0)+(+m.length||0)}))}
+  return {pts,km,min,roads:Object.entries(roads).filter(x=>x[1]>=10).sort((x,y)=>y[1]-x[1]).slice(0,5).map(x=>x[0]).join(', ')};
+ }catch(e){
+  if(e&&e.code==='offline')throw e;
+  const c=[[a.lat,a.lon],...vias,[b.lat,b.lon]].map(p=>p[1]+','+p[0]).join(';');
+  const j=await getJ(`https://router.project-osrm.org/route/v1/driving/${c}?overview=full&geometries=geojson`),R=j&&j.routes&&j.routes[0];if(!R)throw{code:'route'};
+  return {pts:R.geometry.coordinates.map(x=>[x[1],x[0]]),km:R.distance/1000,min:R.duration/60,roads:''};
+ }
+}
+function insideNear(code,from,to){
+ let best=null,bd=1e18;
+ for(const P of TOPO){if(P.c!==code)continue;for(const [x,y] of P.rings[0]){const v=[y,x],d=hav(from,v)+hav(v,to);if(d<bd){bd=d;best={la:y,lo:x,P}}}}
+ if(!best)return null;const cx=(best.P.b[0]+best.P.b[2])/2,cy=(best.P.b[1]+best.P.b[3])/2;
+ for(const f of [.01,.02,.04,.08,.15,.3,.5]){const p=[best.la+(cy-best.la)*f,best.lo+(cx-best.lo)*f];if(ccLocal(p[0],p[1])===code)return p}
+ return null}
+function exclPoly(code){let big=null;for(const P of TOPO)if(P.c===code&&(!big||P.rings[0].length>big.length))big=P.rings[0];if(!big)return null;const st=Math.max(1,Math.ceil(big.length/150));return big.filter((_,k)=>k%st===0).map(([x,y])=>[x,y])}
+const dedup=a=>a.filter((c,k)=>c&&c!==a[k-1]);
+async function syncRoute(R){
+ if(!R||!R.legs)return false;
+ const segs=segments(),rest=segs.filter(x=>x.a.type==='rest').sort((a,b)=>(b.to-b.from)-(a.to-a.from))[0];if(!rest)return false;
+ const pl=R.places,i=R.inp,A=pl.truck,Rr=pl.rest,B=(i.b&&pl.truck2)||A;if(![A,Rr,B].every(proOk))return false;
+ await loadTopo();
+ const so=sorted(),bd=so.filter(x=>x.type==='border'&&x.cty),wd=so.find(x=>x.type==='wd'),cl=so.find(x=>x.type==='close'&&x.t===rest.from),op=so.find(x=>x.type==='open'&&x.t===rest.to);
+ const want=[dedup([(wd&&wd.cty)||A.country,...bd.filter(x=>x.t>=S.t0&&x.t<=rest.from).map(x=>x.cty)]),dedup([(op&&op.cty)||Rr.country,...bd.filter(x=>x.t>=rest.to&&x.t<=S.t1).map(x=>x.cty)])];
+ const ends=[[A,Rr],[Rr,B]];let changed=false;
+ for(const n of [0,1]){const l=R.legs[n],[a,b]=ends[n],key=want[n].join('>');
+  const have=dedup([a.country,...(l.borders||[]).map(x=>x.to)]).join('>');
+  if(have===key){l.mapNote='';l.seq=key;continue}
+  if(l.seq===key&&l.mapNote!=null)continue;
+  const aa={...a,country:want[n][0]||a.country},bb={...b,country:want[n][want[n].length-1]||b.country};
+  try{
+   const vias=[],B2=[b.lat,b.lon];let prev=[a.lat,a.lon];const mids=want[n].slice(1,-1);if(want[n].length>1&&want[n][want[n].length-1]!==b.country)mids.push(want[n][want[n].length-1]);
+   for(const c of mids){const p=insideNear(c,prev,B2);if(p){vias.push(p);prev=p}}
+   let r=await routeVia(a,b,vias),bs=await localBorders(r.pts,aa,bb),got=dedup([aa.country,...bs.map(x=>x.to)]);
+   const extra=[...new Set(got.filter(c=>!want[n].includes(c)))];
+   if(extra.length){try{const ex=extra.map(exclPoly).filter(Boolean),r2=await routeVia(a,b,vias,ex),bs2=await localBorders(r2.pts,aa,bb),g2=dedup([aa.country,...bs2.map(x=>x.to)]);if(g2.join('>')===key||g2.filter(c=>!want[n].includes(c)).length<extra.length){r=r2;bs=bs2;got=g2}}catch(e){}}
+   l.km=r.km;l.roads=r.roads;l.path=thin(r.pts,80).map(p=>({lat:p[0],lon:p[1]}));l.borders=bs;l.seq=key;
+   l.mapNote=got.join('>')===key?'':'Схема примерная: маршрут через '+want[n].join(' → ')+' не найден.';changed=true;
+  }catch(e){l.seq=key;l.mapNote='Схема не обновлена: нет связи с картами.';changed=true}
+ }
+ if(changed)save();return changed;
+}
 function proReport(R){
  if(!R)return;
  const o=document.createElement('div');o.className='ovl';
@@ -1200,6 +1249,8 @@ function proReport(R){
  document.body.appendChild(o);
  const w=o.querySelector('.repw'),rp=o.querySelector('.rep'),fit=()=>{const k=Math.min(1,w.clientWidth/794);rp.style.transform=`scale(${k})`;w.style.height=Math.ceil(rp.offsetHeight*k)+'px'};fit();setTimeout(fit,400);
  const msg=h=>{o.querySelector('.pmsg').innerHTML=h};
+ const dl0=o.querySelector('#rdl');dl0.disabled=true;msg('<div class="pbusy"><span class="spin"></span>Сверяю схему пути с таймлайном…</div>');
+ syncRoute(R).then(ch=>{if(ch){rp.innerHTML=repHtml(R);fit()}msg('')}).catch(()=>msg('')).finally(()=>{dl0.disabled=false});
  o.addEventListener('click',async e=>{
   if(e.target===o||e.target.closest('.ovlx')){o.remove();return}
   const b=e.target.closest('#rdl');if(!b||b.disabled)return;b.disabled=true;msg('<div class="pbusy"><span class="spin"></span>Готовлю PDF…</div>');
