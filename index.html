@@ -865,7 +865,8 @@ async function geo(q){
  return {name:nm+(ad.country?', '+ad.country:''),country:cc,reg:cc==='E'?esReg(ad['ISO3166-2-lvl4'],ad.state):'',lat:+j.lat,lon:+j.lon,full:String(j.display_name||'')};
 }
 const VAL='https://valhalla1.openstreetmap.de/';
-const vpost=(p,b)=>getJ(VAL+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const vurl=(p,b)=>VAL+p+'?json='+encodeURIComponent(JSON.stringify(b));
+const vpost=(p,b)=>{const u=vurl(p,b);return u.length<7500?getJ(u).catch(()=>getJ(VAL+p,{method:'POST',body:JSON.stringify(b)})):getJ(VAL+p,{method:'POST',body:JSON.stringify(b)})};
 function dec6(s){const out=[];let i=0,la=0,lo=0;while(i<s.length){for(let k=0;k<2;k++){let b,sh=0,r=0;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32&&i<s.length);const d=r&1?~(r>>1):r>>1;if(k)lo+=d;else la+=d}out.push([la/1e6,lo/1e6])}return out}
 const thin=(a,n)=>{if(a.length<=n)return a;const st=(a.length-1)/(n-1),o=[];for(let k=0;k<n;k++)o.push(a[Math.round(k*st)]);return o};
 function crossings(t,pts){
@@ -875,7 +876,25 @@ function crossings(t,pts){
   if(c)cur=c;km+=len}
  return out;
 }
-async function mapLeg(a,b){
+const ccCache=new Map();
+async function ccAt(p){const k=p[0].toFixed(3)+','+p[1].toFixed(3);if(ccCache.has(k))return ccCache.get(k);let v={c:'',r:''};
+ try{const j=await nom('reverse?format=jsonv2&addressdetails=1&zoom=5&lat='+p[0]+'&lon='+p[1]);const ad=(j&&j.address)||{},c=isoT(ad.country_code);v={c,r:c==='E'?esReg(ad['ISO3166-2-lvl4'],ad.state):''}}catch(e){if(e&&e.code==='offline')throw e}
+ ccCache.set(k,v);return v}
+const hav=(a,b)=>{const R=6371,d=Math.PI/180,x=Math.sin((b[0]-a[0])*d/2)**2+Math.cos(a[0]*d)*Math.cos(b[0]*d)*Math.sin((b[1]-a[1])*d/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+async function geoBorders(pts,ca,cb,prog){
+ const cum=[0];for(let k=1;k<pts.length;k++)cum.push(cum[k-1]+hav(pts[k-1],pts[k]));const tot=cum[cum.length-1]||1;
+ const n=Math.max(2,Math.min(14,Math.ceil(tot/120)+1)),idx=[...new Set(Array.from({length:n},(_,k)=>Math.round(k*(pts.length-1)/(n-1))))];
+ const C={};C[0]={c:ca.country,r:ca.reg||''};C[pts.length-1]={c:cb.country,r:cb.reg||''};let cnt=0;
+ const get=async i=>{if(!C[i]||!C[i].c){prog(++cnt);C[i]=await ccAt(pts[i])}return C[i]};
+ for(const i of idx)await get(i);
+ const out=[];
+ for(let k=0;k+1<idx.length;k++){let lo=idx[k],hi=idx[k+1];const A=C[lo].c,B=C[hi].c;if(!A||!B||A===B)continue;
+  while(hi-lo>1&&cum[hi]-cum[lo]>1.5){const m=(lo+hi)>>1,c=(await get(m)).c;if(!c)break;if(c===A)lo=m;else hi=m}
+  const H=C[hi];out.push({from:A,to:H.c,reg:H.r,name:'',km:cum[hi],lat:pts[hi][0],lon:pts[hi][1]});
+ }
+ return out;
+}
+async function mapLeg(a,b,prog){prog=prog||(()=>{});
  try{
   const r=await vpost('route',{locations:[{lat:a.lat,lon:a.lon},{lat:b.lat,lon:b.lon}],costing:'auto',directions_options:{units:'km',language:'ru-RU'}});
   const L=r&&r.trip&&r.trip.legs&&r.trip.legs[0];if(!L||!L.shape)throw{code:'route'};
@@ -883,13 +902,14 @@ async function mapLeg(a,b){
   (L.maneuvers||[]).forEach(m=>(m.street_names||[]).forEach(n=>{roads[n]=(roads[n]||0)+(+m.length||0)}));
   const rd=Object.entries(roads).filter(x=>x[1]>=10).sort((x,y)=>y[1]-x[1]).slice(0,5).map(x=>x[0]).join(', ');
   let borders=[],bok=true;
-  try{const t=await vpost('trace_attributes',{encoded_polyline:L.shape,shape_match:'edge_walk',costing:'auto'});if(!t||!Array.isArray(t.edges)||!t.edges.length)throw 0;borders=crossings(t,pts)}catch(e){bok=a.country===b.country}
-  return {km:+L.summary.length||0,min:(+L.summary.time||0)/60,roads:rd,via:[],path:thin(pts,80).map(p=>({lat:p[0],lon:p[1]})),borders,bok};
+  let how='v';try{const t=await vpost('trace_attributes',{encoded_polyline:L.shape,shape_match:'edge_walk',costing:'auto'});if(!t||!Array.isArray(t.edges)||!t.edges.length||!(t.admins||[]).length)throw 0;borders=crossings(t,pts);if(!borders.length&&a.country!==b.country)throw 0}catch(e){if(e&&e.code==='offline')throw e;how='g';try{borders=await geoBorders(pts,a,b,prog)}catch(e2){if(e2&&e2.code==='offline')throw e2;bok=a.country===b.country}}
+  return {km:+L.summary.length||0,min:(+L.summary.time||0)/60,roads:rd,via:[],path:thin(pts,80).map(p=>({lat:p[0],lon:p[1]})),borders,bok,how};
  }catch(e){
   if(e&&e.code==='offline')throw e;
-  const j=await getJ(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=simplified&geometries=geojson`),R=j&&j.routes&&j.routes[0];
-  if(!R)throw{code:'route'};
-  return {km:R.distance/1000,min:R.duration/60,roads:'',via:[],path:thin(R.geometry.coordinates.map(c=>[c[1],c[0]]),80).map(p=>({lat:p[0],lon:p[1]})),borders:[],bok:a.country===b.country};
+  const j=await getJ(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${b.lon},${b.lat}?overview=full&geometries=geojson`),R=j&&j.routes&&j.routes[0];
+  if(!R)throw{code:'route'};const pts=R.geometry.coordinates.map(c=>[c[1],c[0]]);let borders=[],bok=true;
+  try{borders=await geoBorders(pts,a,b,prog)}catch(e2){if(e2&&e2.code==='offline')throw e2;bok=a.country===b.country}
+  return {km:R.distance/1000,min:R.duration/60,roads:'',via:[],path:thin(pts,80).map(p=>({lat:p[0],lon:p[1]})),borders,bok,how:'o'};
  }
 }
 function proUI(){
@@ -945,8 +965,8 @@ function proUI(){
    msg('<div class="pbusy"><span class="spin"></span>Ищу места на карте…</div>');
    const A=await geo(i.a),Rr=await geo(i.r),B=i.b?await geo(i.b):null;
    msg('<div class="pbusy"><span class="spin"></span>Прокладываю путь…</div>');
-   const l1=await mapLeg(A,Rr),l2=await mapLeg(Rr,B||A);
-   R={inp:i,places:B?{truck:A,rest:Rr,truck2:B}:{truck:A,rest:Rr},legs:[l1,l2],conf:'',notes:(l1.bok&&l2.bok?'':'Границы не удалось определить автоматически. Добавь их на таймлайне сам. ')+'Найдено: '+[A,Rr,B].filter(Boolean).map(p=>p.full||p.name).join(' | ')};msg('');draw(true);
+   const pr=t=>n=>msg('<div class="pbusy"><span class="spin"></span>'+t+' ('+n+')…</div>');const l1=await mapLeg(A,Rr,pr('Ищу границы по пути туда')),l2=await mapLeg(Rr,B||A,pr('Ищу границы на обратном пути'));
+   R={inp:i,places:B?{truck:A,rest:Rr,truck2:B}:{truck:A,rest:Rr},legs:[l1,l2],conf:'',notes:(l1.bok&&l2.bok?'':'Границы не удалось определить автоматически. Добавь их на таймлайне сам. ')+'Найдено: '+[A,Rr,B].filter(Boolean).map(p=>p.full||p.name).join(' | ')+' · ['+l1.how+l2.how+']'};msg('');draw(true);
   }catch(err){const c=err&&err.code;msg(`<div class="warn">${esc(c==='nf'?'Не нашёл на карте: «'+err.q+'». Уточни адрес (город, страна) или введи координаты, например 52.23, 21.01.':c==='rate_limited'?'Слишком много запросов к картам. Подожди минуту и попробуй ещё раз.':c==='offline'||!navigator.onLine?'Нет интернета. Расчёт пути работает только онлайн.':'Не получилось рассчитать путь. Проверь адреса и интернет и попробуй ещё раз.')}</div>`)}
   finally{go.disabled=false}
  };
