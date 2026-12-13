@@ -1129,6 +1129,42 @@ function proUI(){
   w.addEventListener('click',ev=>{if(ev.target.closest('.ovlx'))w.remove();else if(ev.target.closest('#w15ok')){w.remove();go()}});
   document.body.appendChild(w)});
 }
+
+function legGeo(R,n){const pl=R.places,i=R.inp,A=pl.truck,Rr=pl.rest,B=(i.b&&pl.truck2)||A,l=R.legs[n]||{},s=n?Rr:A,e=n?B:Rr;
+ return {s,e,sn:n?'Отдых':'Машина',en:n?(i.b?'Машина 2':'Машина'):'Отдых',L:[s,...(l.path||l.via||[]),e].filter(proOk),bd:(l.borders||[]).filter(proOk),col:n?'#e0702a':'#2f6fd6',ec:n?'#121417':'#2f6fd6'}}
+function legSvg(g,W,H){
+ const all=[...g.L,...g.bd],pd=46,k=Math.cos(all.reduce((n,p)=>n+ +p.lat,0)/all.length*Math.PI/180);
+ const X=p=>+p.lon*k,Y=p=>-p.lat,x0=Math.min(...all.map(X)),x1=Math.max(...all.map(X)),y0=Math.min(...all.map(Y)),y1=Math.max(...all.map(Y));
+ const dx=Math.max(x1-x0,.05),dy=Math.max(y1-y0,.05),sc=Math.min((W-2*pd)/dx,(H-2*pd)/dy),ox=(W-dx*sc)/2,oy=(H-dy*sc)/2;
+ const px=p=>+(ox+(X(p)-x0)*sc).toFixed(1),py=p=>+(oy+(Y(p)-y0)*sc).toFixed(1);
+ const lab=(p,t,c,d)=>`<text x="${px(p)}" y="${py(p)+d}" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="700" fill="${c}" stroke="#fff" stroke-width="4" paint-order="stroke">${esc(t)}</text>`;
+ return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#f2f4f7;border-radius:8px"><polyline points="${g.L.map(p=>px(p)+','+py(p)).join(' ')}" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${g.L.map(p=>px(p)+','+py(p)).join(' ')}" fill="none" stroke="${g.col}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${g.bd.map((p,k)=>`<rect x="${px(p)-7}" y="${py(p)-7}" width="14" height="14" fill="#f5c518" stroke="#121417" stroke-width="1.5" transform="rotate(45 ${px(p)} ${py(p)})"/>${lab(p,(p.from||'?')+' → '+p.to,'#121417',k%2?24:-13)}`).join('')}<circle cx="${px(g.s)}" cy="${py(g.s)}" r="7" fill="#121417" stroke="#fff" stroke-width="2.5"/>${lab(g.s,g.sn,'#121417',-13)}<circle cx="${px(g.e)}" cy="${py(g.e)}" r="7" fill="${g.ec}" stroke="#fff" stroke-width="2.5"/>${lab(g.e,g.en,g.ec,22)}</svg>`;
+}
+function mapHtml(R,n){const g=legGeo(R,n);return `<div class="rmap" data-n="${n}">${g.L.length<2?'<p>Схема недоступна: нет координат.</p>':legSvg(g,706,300)}</div>`}
+const TILE='https://tile.openstreetmap.org/';
+const wx=(lon,z)=>(lon+180)/360*256*2**z,wy=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*256*2**z};
+const loadImg=u=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>rej('img');im.src=u;setTimeout(()=>rej('t'),10000)});
+const mapCache=new Map();
+async function legMapImg(g,W,H){
+ const pts=[...g.L,...g.bd],key=pts.map(p=>(+p.lat).toFixed(4)+','+(+p.lon).toFixed(4)).join(';')+g.col;if(mapCache.has(key))return mapCache.get(key);
+ const pad=40;let z=13;for(;z>2;z--){const xs=pts.map(p=>wx(+p.lon,z)),ys=pts.map(p=>wy(+p.lat,z));if(Math.max(...xs)-Math.min(...xs)<=W-2*pad&&Math.max(...ys)-Math.min(...ys)<=H-2*pad)break}
+ const Z=z+1,CW=W*2,CH=H*2,xs=pts.map(p=>wx(+p.lon,Z)),ys=pts.map(p=>wy(+p.lat,Z)),ox=(Math.min(...xs)+Math.max(...xs))/2-CW/2,oy=(Math.min(...ys)+Math.max(...ys))/2-CH/2;
+ const cv=document.createElement('canvas');cv.width=CW;cv.height=CH;const c=cv.getContext('2d');c.fillStyle='#eef0f3';c.fillRect(0,0,CW,CH);
+ const n=2**Z,jobs=[];
+ for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+CW)/256);tx++)for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+CH)/256);ty++){if(ty<0||ty>=n)continue;const X=((tx%n)+n)%n;
+  jobs.push(loadImg(`${TILE}${Z}/${X}/${ty}.png`).then(im=>c.drawImage(im,tx*256-ox,ty*256-oy)))}
+ const rs=await Promise.allSettled(jobs);if(!rs.some(r=>r.status==='fulfilled'))throw 'tiles';
+ c.fillStyle='rgba(255,255,255,.3)';c.fillRect(0,0,CW,CH);
+ const P=p=>[wx(+p.lon,Z)-ox,wy(+p.lat,Z)-oy];
+ c.lineJoin=c.lineCap='round';c.beginPath();g.L.forEach((p,k)=>{const [x,y]=P(p);k?c.lineTo(x,y):c.moveTo(x,y)});c.strokeStyle='#fff';c.lineWidth=14;c.stroke();c.strokeStyle=g.col;c.lineWidth=8;c.stroke();
+ const label=(x,y,t,col,d)=>{c.font='700 24px Inter,system-ui,sans-serif';c.textAlign='center';c.lineJoin='round';c.lineWidth=8;c.strokeStyle='#fff';c.strokeText(t,x,y+d);c.fillStyle=col;c.fillText(t,x,y+d)};
+ g.bd.forEach((b,k)=>{const [x,y]=P(b);c.save();c.translate(x,y);c.rotate(Math.PI/4);c.fillStyle='#f5c518';c.strokeStyle='#121417';c.lineWidth=3;c.fillRect(-11,-11,22,22);c.strokeRect(-11,-11,22,22);c.restore();label(x,y,(b.from||'?')+' → '+b.to,'#121417',k%2?46:-24)});
+ const dot=(p,col,t,d)=>{const [x,y]=P(p);c.beginPath();c.arc(x,y,13,0,7);c.fillStyle=col;c.fill();c.lineWidth=5;c.strokeStyle='#fff';c.stroke();label(x,y,t,col,d)};
+ dot(g.s,'#121417',g.sn,-26);dot(g.e,g.ec,g.en,46);
+ const at='© участники OpenStreetMap';c.font='500 18px Inter,system-ui,sans-serif';const tw=c.measureText(at).width;c.fillStyle='rgba(255,255,255,.85)';c.fillRect(CW-tw-24,CH-32,tw+24,32);c.fillStyle='#333';c.textAlign='right';c.fillText(at,CW-12,CH-10);
+ const u=cv.toDataURL('image/jpeg',.88);mapCache.set(key,u);return u;
+}
+async function fillMaps(R,root){await Promise.all([...root.querySelectorAll('.rmap')].map(async el=>{const g=legGeo(R,+el.dataset.n);if(g.L.length<2)return;try{const u=await legMapImg(g,706,300);el.innerHTML=`<img src="${u}" width="706" height="300" style="display:block;border-radius:8px;width:706px;height:300px" alt="">`}catch(e){}}))}
 function routeSvg(R){
  const pl=R.places,i=R.inp,A=pl.truck,Rr=pl.rest,B=(i.b&&pl.truck2)||A,l1=R.legs[0],l2=R.legs[1];
  const L1=[A,...(l1.path||l1.via),Rr].filter(proOk),L2=[Rr,...(l2.path||l2.via),B].filter(proOk),bd=[...l1.borders,...l2.borders].filter(proOk),all=[...L1,...L2,...bd];
@@ -1167,7 +1203,8 @@ function repHtml(R){
  const tot={work:0,avail:0,rest:0};segs.forEach(s=>tot[s.a.type]+=s.to-s.from);
  return `<section><h1>Описание пути и места отдыха</h1><p class="rmeta">Период без карты водителя: ${esc(dhm(S.t0))}.${new Date(S.t0).getFullYear()} – ${esc(dhm(S.t1))}.${new Date(S.t1).getFullYear()} · Тахограф: ${esc(TN[S.tacho||'vdo2'])}</p></section>
  <section><h2>Места</h2><table>${place('Стоянка машины (изъятие карты)',A)}${place('Место отдыха',Rr)}${i.b?place('Другая машина (установка карты)',B):''}</table></section>
- <section><h2>Схема пути</h2>${routeSvg(R)}</section>
+ <section><h2>Схема пути: туда</h2>${mapHtml(R,0)}</section>
+ <section><h2>Схема пути: обратно</h2>${mapHtml(R,1)}</section>
  <section><h2>Хронология</h2><table>${rows.map(r=>`<tr><td style="width:30%">${esc(r[0])}</td><td>${esc(r[1])}</td><td style="width:30%">${esc(String(r[2]||''))}</td></tr>`).join('')}</table></section>
  <section><h2>Маршрут</h2>${leg(0,A,Rr)}${leg(1,Rr,B)}</section>
  <section><h2>Итого</h2><table>${['work','avail','rest'].map(k=>`<tr><td class="rk">${esc(PN[k])}</td><td><b>${dur(tot[k])}</b></td></tr>`).join('')}</table>
@@ -1250,7 +1287,7 @@ function proReport(R){
  const w=o.querySelector('.repw'),rp=o.querySelector('.rep'),fit=()=>{const k=Math.min(1,w.clientWidth/794);rp.style.transform=`scale(${k})`;w.style.height=Math.ceil(rp.offsetHeight*k)+'px'};fit();setTimeout(fit,400);
  const msg=h=>{o.querySelector('.pmsg').innerHTML=h};
  const dl0=o.querySelector('#rdl');dl0.disabled=true;msg('<div class="pbusy"><span class="spin"></span>Сверяю схему пути с таймлайном…</div>');
- syncRoute(R).then(ch=>{if(ch){rp.innerHTML=repHtml(R);fit()}msg('')}).catch(()=>msg('')).finally(()=>{dl0.disabled=false});
+ (async()=>{try{if(await syncRoute(R)){rp.innerHTML=repHtml(R);fit()}}catch(e){}msg('<div class="pbusy"><span class="spin"></span>Загружаю карту…</div>');try{await fillMaps(R,rp)}catch(e){}fit();setTimeout(fit,300);msg('');dl0.disabled=false})();
  o.addEventListener('click',async e=>{
   if(e.target===o||e.target.closest('.ovlx')){o.remove();return}
   const b=e.target.closest('#rdl');if(!b||b.disabled)return;b.disabled=true;msg('<div class="pbusy"><span class="spin"></span>Готовлю PDF…</div>');
