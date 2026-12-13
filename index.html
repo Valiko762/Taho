@@ -1358,19 +1358,20 @@ function checks(pre){
 }
 function lcdT(t){const d=new Date(t);return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2)+' '+pad(d.getHours())+':'+pad(d.getMinutes())}
 function srSteps(items){
+ const sd=t=>{const d=new Date(t);return pad(d.getDate())+'/'+pad(d.getMonth()+1)},st=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
  const out=[],HR=3600000,close=items.find(i=>i.k==='ev'&&i.x.type==='close'),open=items.filter(i=>i.k==='ev'&&i.x.type==='open').pop();
  out.push({l1:'Rest until now?',l2:'           NO',t:'Начало',cap:'Вставь карту. На вопрос «Rest until now?» (отдых до сих пор?) выбери <b>NO</b> и нажми OK.'});
  out.push({l1:'Add manual',l2:'entries?    YES',t:'Ручной ввод',cap:'«Add manual entries?» (добавить ручные записи?) — нажми OK.'});
- out.push({l1:'end shift',l2:lcdT(S.t0),t:'Изъятие карты',cap:'Тахограф показывает время изъятия карты. Отсюда начинается ввод.'+(close&&close.x.cty?' Страну конца смены (<b>'+esc(cfull(close.x))+'</b>) Stoneridge спрашивает при изъятии карты.':'')});
+ out.push({l1:'end shift',l2:sd(S.t0)+' '+st(S.t0),t:'Изъятие карты',cap:'Тахограф показывает время изъятия карты. Отсюда начинается ввод.'+(close&&close.x.cty?' Страну конца смены (<b>'+esc(cfull(close.x))+'</b>) Stoneridge спрашивает при изъятии карты.':'')});
  for(const it of items){
   if(it.k==='act'){const unk=it.type==='unk',nm=unk?'Неизвестно (?)':T[it.type].n;
-   out.push({l1:lcdT(it.from),l2:`<span class="blink">${unk?'?':'<span class="lsym">'+SVG[it.type]+'</span>'}</span> `+lcdT(it.to),ty:it.type,t:nm+' · '+dur(it.to-it.from),cap:`Выбери символ <b>${esc(nm)}</b> и OK. Стрелками выставь конец: <b>${esc(lcdT(it.to))}</b> (дата, часы, минуты, каждое через OK) и ещё раз OK. Длится ${dur(it.to-it.from)}.`});
+   out.push({l1:`<span class="blink">${unk?'?':'<span class="lsym">'+SVG[it.type]+'</span>'}</span> ${sd(it.from)} ${sd(it.to)}`,l2:`  ${st(it.from)} ${st(it.to)}`,ty:it.type,t:nm+' · '+dur(it.to-it.from),cap:`Выбери символ <b>${esc(nm)}</b> и OK. Стрелками выставь конец: <b>${esc(sd(it.to)+' '+st(it.to))}</b> (дата, часы, минуты, каждое через OK) и ещё раз OK. Длится ${dur(it.to-it.from)}.`});
    if(it.type==='rest'&&it.to-it.from>9*HR){const c=open&&open.x.cty?cfull(open.x):'??';out.push({l1:'Begin country',l2:':'+c,ty:'open',t:'Страна начала '+c,cap:`После отдыха больше 9 ч тахограф сам спросит «Begin country». Выбери <b>${esc(c)}</b> и OK, потом ещё раз OK.`})}}
   else if(it.x.type==='border'){const c=it.x.cty?cfull(it.x):'??';out.push({l1:'Border',l2:':'+c,ty:'border',t:'Граница '+c,cap:`Граница в <b>${esc(c)}</b> в ${esc(dhm(it.x.t))}. В руководстве Stoneridge ввод границы при ручном вводе не описан: если тахограф спросит страну, выбери ${esc(c)}.`})}
  }
  out.push({l1:'Entries',l2:'printout?    NO',t:'Печать',cap:'«Entries printout?» (распечатать записи?) — выбери YES или NO и OK.'});
  out.push({l1:'Confirm',l2:'entries?    YES',t:'Подтверждение',cap:'«Confirm entries?» — OK, чтобы сохранить. NO — вернуться и исправить (Change entry).'});
- out.push({l1:'Ready to drive',l2:'after veh.check',t:'Готово',cap:'Записи сохранены. Можно ехать после проверки машины.'});
+ out.push({l1:'Ready to drive',l2:'after veh. check',t:'Готово',cap:'Записи сохранены. Можно ехать после проверки машины.'});
  return out;
 }
 function tsteps(){
