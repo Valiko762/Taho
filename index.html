@@ -1102,7 +1102,7 @@ function proUI(){
   <div class="pleg prest"><div><b>Отдых:</b> ${esc(P('rest').name||'')}</div><div class="pls">${esc(dhm(C.rs))} → ${esc(dhm(C.re))} · <b>${C.ok?dur(C.re-C.rs):'—'}</b></div>${C.ok&&C.short?'<div class="warn">Меньше 45 ч</div>':''}</div>
   ${leg(1,P('rest'),B,C.re,C.d2,C.b2)}
   ${C.ok?'':'<div class="warn">Дорога туда и обратно не помещается между изъятием и установкой карты. Проверь время или поправь время в пути.</div>'}
-  <div class="note" style="margin:0">Расчёт приблизительный: путь проложен по открытым картам, без пробок и остановок. Проверь найденные места выше. Карты © участники OpenStreetMap. Время в пути можно поправить выше (ч:мм), а после построения — подвинуть значки.</div>
+  
   <button type="button" class="big pri" id="pbuild"${C.ok?'':' disabled'}>Построить таймлайн</button><button type="button" class="big lite" id="ppdf"${C.ok?'':' disabled'}>Построить и сделать PDF</button></div>`;
   if(scroll)q('#pres').scrollIntoView({block:'start',behavior:'smooth'});
  };
