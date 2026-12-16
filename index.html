@@ -1,4 +1,23 @@
-<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f6fd6"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ручной ввод"><meta name="description" content="Восстановление периода без карты водителя и пошаговая инструкция ручного ввода в тахограф"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f6fd6"><link rel="icon" href="icon-192.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ручной ввод"><meta name="description" content="Восстановление периода без карты водителя и пошаговая инструкция ручного ввода в тахограф"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* v18 glass */
+.hz .seg::after{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.12) 45%,rgba(255,255,255,0) 55%,rgba(0,0,0,.07))}
+body.focz #zreset{display:none!important}
+.col{border-radius:16px;outline:0;box-shadow:0 10px 26px -10px rgba(20,40,80,.45),0 0 0 1px color-mix(in srgb,var(--ink) 9%,transparent)}
+.seg{border-top:1px solid rgba(255,255,255,.35)}
+.seg::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(90deg,rgba(255,255,255,.42),rgba(255,255,255,.12) 22%,rgba(255,255,255,0) 52%,rgba(255,255,255,.06) 80%,rgba(255,255,255,.28)),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 40%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.1)}
+.seg.brk::after{display:none}
+.seg.stop{border-top-left-radius:16px;border-top-right-radius:16px;border-top:0}
+.seg.sbot{border-bottom-left-radius:16px;border-bottom-right-radius:16px}
+.seg.bad45.stop,.seg.bad45.sbot{border-radius:16px}
+.mk{filter:drop-shadow(0 3px 5px rgba(10,25,60,.22))}
+.mk .ic{background-image:linear-gradient(180deg,rgba(255,255,255,.42),rgba(255,255,255,.08) 48%,rgba(0,0,0,0) 52%,rgba(0,0,0,.1))!important}
+.mk .t{background:color-mix(in srgb,var(--bg) 78%,transparent);border:1px solid color-mix(in srgb,var(--ink) 10%,transparent);border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.pin{border-radius:3px}
+#railbox.foc{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+#railbox.foc .col{box-shadow:0 0 0 3px color-mix(in srgb,var(--rest) 35%,transparent),0 10px 26px -10px rgba(20,40,80,.45)}
+.hz .col{border-radius:11px}
+.hz .seg.stop{border-radius:0 11px 11px 0}.hz .seg.sbot{border-radius:11px 0 0 11px}.hz .seg.stop.sbot{border-radius:11px}
+</style></head><body>
 <title>Таймлайн ручного ввода</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -642,7 +661,7 @@ function render(){
   if(MAP.hid.some(h=>t>h.a&&t<h.b))continue;const d=new Date(t);const y=yOf(t);
   html+=`<div class="tick" style="${PA()}:${aOf(t)}px"></div>`;
  }
- for(const s of pieces()){const y=HZ?aOf(s.from):yOf(s.to),hh=yOf(s.from)-yOf(s.to);const shortRest=!S.no45&&s.a.type==='rest'&&s.full.to-s.full.from<R45();const cut=MAP.hid.some(h=>h.s.a===s.a);html+=`<div class="seg${sel===s.a.id?' sel':''}${shortRest?' bad45':''}" data-id="${s.a.id}" data-from="${s.from}" data-to="${s.to}" title="${T[s.a.type].n}: нажми, чтобы поменять или удалить" style="${PA()}:${y}px;${SA()}:${hh}px;background:${T[s.a.type].col}">${cut?'':hh>46?`<div class="si">${SVG[s.a.type]}<span>${dur(s.to-s.from)}${shortRest?' !':''}</span></div>`:hh>18?dur(s.to-s.from)+(shortRest?' !':''):''}${shortRest&&!cut&&s.to===s.full.to?plate(s.full):''}</div>`}
+ for(const s of pieces()){const y=HZ?aOf(s.from):yOf(s.to),hh=yOf(s.from)-yOf(s.to);const shortRest=!S.no45&&s.a.type==='rest'&&s.full.to-s.full.from<R45();const cut=MAP.hid.some(h=>h.s.a===s.a);html+=`<div class="seg${sel===s.a.id?' sel':''}${shortRest?' bad45':''}${s.to>=S.t1?' stop':''}${s.from<=S.t0&&!S.unk?' sbot':''}" data-id="${s.a.id}" data-from="${s.from}" data-to="${s.to}" title="${T[s.a.type].n}: нажми, чтобы поменять или удалить" style="${PA()}:${y}px;${SA()}:${hh}px;background:${T[s.a.type].col}">${cut?'':hh>46?`<div class="si">${SVG[s.a.type]}<span>${dur(s.to-s.from)}${shortRest?' !':''}</span></div>`:hh>18?dur(s.to-s.from)+(shortRest?' !':''):''}${shortRest&&!cut&&s.to===s.full.to?plate(s.full):''}</div>`}
  const zz=Array.from({length:9},(_,i)=>`${i?'L':'M'}${i*8} ${i%2?10:0}`).join(' '),zv=Array.from({length:9},(_,i)=>`${i?'L':'M'}${i%2?10:0} ${i*8}`).join(' ');
  const zzA=HZ?`<svg class="zz zv" style="left:-5px" viewBox="0 0 10 64" preserveAspectRatio="none"><path d="M0 64 L10 0"/></svg>`:`<svg class="zz" style="top:-5px" viewBox="0 0 64 10" preserveAspectRatio="none"><path d="${zz}"/></svg>`,zzB=HZ?`<svg class="zz zv" style="right:-5px" viewBox="0 0 10 64" preserveAspectRatio="none"><path d="M0 64 L10 0"/></svg>`:`<svg class="zz" style="bottom:-5px" viewBox="0 0 64 10" preserveAspectRatio="none"><path d="${zz}"/></svg>`;
  for(const h of MAP.hid){const s=segments().find(x=>x.a.id===h.s.a.id)||h.s,bad45=!S.no45&&s.to-s.from<R45();
@@ -769,6 +788,18 @@ function mkGhost(type,code){ghost=document.createElement('div');ghost.className=
 function moveGhost(e){
  if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<6)return;drag.moved=true;ghost.style.visibility='';$('pal').classList.add('dragging');if(drag.pid){const el=document.querySelector(`.pk[data-pid="${drag.pid}"]`);if(el)el.classList.add('hide')}}
  ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';const on=overCol(e),r=magnet(tAt(along(e)));ghost.classList.toggle('mag',on&&r.hit);ghost.classList.toggle('park',!on);ghost.querySelector('.t').textContent=on?dwd(r.t)+' '+hm(r.t):'в сторону'}
+function secOf(t){let lo=S.t0,hi=S.t1;for(const h of MAP.hid){if(h.b<=t)lo=Math.max(lo,h.b);if(h.a>=t)hi=Math.min(hi,h.a)}return{lo,hi}}
+function focusSec(x,e){
+ if(HZ||!MAP.hid.length)return;const rb=$('railbox'),{lo,hi}=secOf(x.t);
+ const st=rb.scrollTop,sy=scrollY,zm=ZM;
+ const bx=rb.getBoundingClientRect();const target=scrollY+bx.top-8;if(target>scrollY+2)scrollTo(0,target);
+ const V=Math.max(300,innerHeight-Math.max(8,rb.getBoundingClientRect().top)-8),secPx=yOf(lo)-yOf(hi);
+ if(secPx>=V*.8){if(scrollY!==sy)scrollTo(0,sy);return}
+ ZM=ZM*(V*.94)/secPx;frozen=false;render();ZM=Math.min(ZM,ZMAX);
+ const r=rb.getBoundingClientRect(),c0=col.offsetTop,top=c0+yOf(hi),bot=c0+yOf(lo),slack=Math.max(0,rb.clientHeight-(bot-top));
+ const want=c0+yOf(x.t)-(e.clientY-r.top);rb.scrollTop=Math.max(top-slack,Math.min(top,want));
+ rb.classList.add('foc');document.body.classList.add('focz');drag.foc={st,sy,zm};drag.off=col.getBoundingClientRect().top+yOf(x.t)-e.clientY;frozen=true}
+function unfocus(d){if(!d||!d.foc)return;const rb=$('railbox');rb.classList.remove('foc');document.body.classList.remove('focz');ZM=d.foc.zm;frozen=false;render();rb.scrollTop=d.foc.st;scrollTo(0,d.foc.sy)}
 rail.addEventListener('pointerdown',e=>{
  if(drag||pinch)return;
  const pk=e.target.closest('.pk');
@@ -781,15 +812,15 @@ window.addEventListener('pointermove',e=>{
  if(!drag||pinch)return;
  if(ZM>1&&drag.moved){const rb=$('railbox'),r=rb.getBoundingClientRect();if(HZ){if(e.clientX<r.left+40)rb.scrollLeft-=14;else if(e.clientX>r.right-40)rb.scrollLeft+=14}else{if(e.clientY<r.top+40)rb.scrollTop-=14;else if(e.clientY>r.bottom-40)rb.scrollTop+=14}}
  if(drag.fresh){moveGhost(e);return}
- if(Math.abs(across(e)-(HZ?drag.y0:drag.x0))>60&&!overCol(e)){const snap=drag.snap,old=JSON.parse(snap),m=old.m.find(q=>q.id===drag.id);if(m){S=old;S.m=S.m.filter(q=>q!==m);frozen=false;sel=null;mkGhost(m.type,T[m.type].cty?(m.cty?cfull(m):'?'):'');drag={type:m.type,fresh:true,moved:true,x0:e.clientX,y0:e.clientY,src:{cty:m.cty,reg:m.reg||''},snap};render();moveGhost(e);return}}
+ if(Math.abs(across(e)-(HZ?drag.y0:drag.x0))>60&&!overCol(e)){const snap=drag.snap,old=JSON.parse(snap),m=old.m.find(q=>q.id===drag.id);if(m){const fd=drag;if(fd.foc){$('railbox').classList.remove('foc');document.body.classList.remove('focz');ZM=fd.foc.zm}S=old;S.m=S.m.filter(q=>q!==m);frozen=false;sel=null;mkGhost(m.type,T[m.type].cty?(m.cty?cfull(m):'?'):'');drag={type:m.type,fresh:true,moved:true,x0:e.clientX,y0:e.clientY,src:{cty:m.cty,reg:m.reg||''},snap};render();moveGhost(e);return}}
  if(!drag.moved&&Math.abs(along(e)-(HZ?drag.x0:drag.y0))<4)return;
- drag.moved=true;frozen=true;const x=S.m.find(m=>m.id===drag.id);const r=magnet(tAt(along(e)),x.id);const prev=x.t;drag.lim=clampTo(x,r.t,prev,drag.base);drag.mag=r.hit&&!drag.lim;if(drag.lim)toast('Отдых не может быть короче '+NT()+' ч');sel=x.id;render();
+ if(!drag.moved){const x0=S.m.find(m=>m.id===drag.id);if(x0)focusSec(x0,e)}drag.moved=true;frozen=true;const x=S.m.find(m=>m.id===drag.id);const r=magnet(tAt(along(e)+(drag.off||0)),x.id);const prev=x.t;drag.lim=clampTo(x,r.t,prev,drag.base);drag.mag=r.hit&&!drag.lim;if(drag.lim)toast('Отдых не может быть короче '+NT()+' ч');sel=x.id;render();
 });
 window.addEventListener('pointerup',e=>{
  if(!drag)return;
  if(drag.fresh){dropFresh(e);return}
  if(drag.moved){hist.push(drag.snap)}else sel=drag.id;
- drag=null;frozen=false;render();
+ const d0=drag;drag=null;frozen=false;if(d0.foc)unfocus(d0);else render();
 });
 function dropFresh(e){
  const d=drag;drag=null;frozen=false;ghost.remove();ghost=null;$('pal').classList.remove('dragging');lastDrop=Date.now();
@@ -1596,7 +1627,7 @@ $('t1').onchange=e=>{const v=fromLocal(e.target.value);if(v>S.t0){push();S.t1=v;
  const tRaw=y=>{let lo=S.t0,hi=S.t1;for(let i=0;i<50;i++){const m=(lo+hi)/2;if(yOf(m)>y)lo=m;else hi=m}return lo};
  const zoomTo=(z,cy)=>{z=Math.max(1,Math.min(ZMAX,z));if(Math.abs(z-ZM)<1e-3)return;const cr=col.getBoundingClientRect(),t=HZ?tRaw(Math.max(0,Math.min(LEN,LEN-(cy-cr.left)))):tRaw(Math.max(0,Math.min(cr.height,cy-cr.top)));ZM=z;render();if(HZ){const r=rb.getBoundingClientRect();rb.scrollLeft=col.offsetLeft+aOf(t)-(cy-r.left)}else if(ZM>1.001){const r=rb.getBoundingClientRect();rb.scrollTop=r.top+col.offsetTop+yOf(t)-cy}};
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
- const cancelDrag=()=>{if(!drag)return;if(drag.fresh){if(ghost){ghost.remove();ghost=null}$('pal').classList.remove('dragging')}else if(drag.moved&&drag.snap)S=JSON.parse(drag.snap);drag=null;frozen=false;render()};
+ const cancelDrag=()=>{if(!drag)return;if(drag.fresh){if(ghost){ghost.remove();ghost=null}$('pal').classList.remove('dragging')}else if(drag.moved&&drag.snap)S=JSON.parse(drag.snap);const d0=drag;drag=null;frozen=false;if(d0.foc)unfocus(d0);else render()};
  rb.addEventListener('touchstart',e=>{if(e.touches.length===2){e.preventDefault();cancelDrag();pinch={d:dist(e.touches)||1,z:ZM}}},{passive:false});
  rb.addEventListener('touchmove',e=>{if(!pinch||e.touches.length<2)return;e.preventDefault();const z=pinch.z*dist(e.touches)/pinch.d,cy=(e.touches[0].clientY+e.touches[1].clientY)/2;cancelAnimationFrame(zRaf);zRaf=requestAnimationFrame(()=>zoomTo(z,cy))},{passive:false});
  const endP=e=>{if(pinch&&e.touches.length<2){pinch=null;lastDrop=Date.now()}};
